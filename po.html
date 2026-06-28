@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>صلاتكِ هويتكِ</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(180deg,#052a55,#0b4aa6,#2f86ff);
+color:white;
+padding:15px;
+}
+
+.title{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+margin:15px 0;
+}
+
+.card{
+background:rgba(255,255,255,0.12);
+margin-bottom:15px;
+padding:15px;
+border-radius:16px;
+box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+
+.box{
+background:rgba(255,255,255,0.15);
+padding:10px;
+border-radius:12px;
+text-align:center;
+}
+
+.time{
+font-size:18px;
+font-weight:bold;
+margin-top:5px;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:12px;
+background:#1e6cff;
+color:white;
+font-size:15px;
+margin-top:8px;
+}
+
+button:active{
+transform:scale(0.98);
+}
+
+.counter{
+font-size:55px;
+font-weight:bold;
+text-align:center;
+margin:10px 0;
+}
+
+.small{
+font-size:13px;
+opacity:0.8;
+text-align:center;
+}
+
+.clock{
+text-align:center;
+font-size:18px;
+margin-top:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="title">صلاتكِ هويتكِ 🕌</div>
+
+<!-- الموقع + التاريخ + الوقت -->
+<div class="card">
+<h3>📍 الموقع الحالي</h3>
+<p id="location">جاري تحديد الموقع...</p>
+<p id="date"></p>
+<p id="clock" class="clock"></p>
+</div>
+
+<!-- مواقيت الصلاة -->
+<div class="card">
+<h3>🕌 مواقيت الصلاة</h3>
+
+<div class="grid">
+<div class="box">الفجر<div class="time" id="Fajr">--</div></div>
+<div class="box">الظهر<div class="time" id="Dhuhr">--</div></div>
+<div class="box">العصر<div class="time" id="Asr">--</div></div>
+<div class="box">المغرب<div class="time" id="Maghrib">--</div></div>
+<div class="box">العشاء<div class="time" id="Isha">--</div></div>
+<div class="box">الشروق<div class="time" id="Sunrise">--</div></div>
+</div>
+</div>
+
+<!-- الصلاة القادمة -->
+<div class="card">
+<h3>⏳ الصلاة القادمة</h3>
+<p id="nextPrayer">...</p>
+<p id="countdown" style="font-size:28px;font-weight:bold;text-align:center;">00:00:00</p>
+</div>
+
+<!-- زر المساجد -->
+<div class="card">
+<h3>🕌 أقرب المساجد</h3>
+<p class="small">عرض أقرب المساجد حسب موقعك</p>
+<button id="mosqueBtn">عرض المساجد</button>
+</div>
+
+<!-- التسبيح -->
+<div class="card">
+<h3>📿 التسبيح</h3>
+<div class="counter" id="count">0</div>
+<button id="add">سبح +1</button>
+<button id="reset" style="background:#ff4d4d;">إعادة</button>
+</div>
+
+<!-- الآيات -->
+<div class="card">
+<h3>📖 آيات عن الصلاة</h3>
+
+<p>﴿ إن الصلاة كانت على المؤمنين كتابًا موقوتًا ﴾</p>
+<small>النساء 103</small>
+
+<br><br>
+
+<p>﴿ وأقيموا الصلاة وآتوا الزكاة ﴾</p>
+<small>البقرة 43</small>
+
+<br><br>
+
+<p>﴿ حافظوا على الصلوات ﴾</p>
+<small>البقرة 238</small>
+</div>
+
+<!-- الحديث -->
+<div class="card">
+<h3>🕋 حديث شريف</h3>
+<p>أول ما يُحاسب عليه العبد يوم القيامة الصلاة</p>
+</div>
+
+<!-- الأحكام -->
+<div class="card">
+<h3>📚 أحكام الصلاة</h3>
+<ul>
+<li>الصلاة ركن من أركان الإسلام</li>
+<li>الوضوء شرط لصحة الصلاة</li>
+<li>استقبال القبلة شرط</li>
+<li>الصلاة في وقتها فرض</li>
+</ul>
+</div>
+<div class="small">
+© جميع الحقوق محفوظة - تقوى حامد عبيد
+</div>
+<script>
+
+
+<script>
+
+let latUser, lonUser;
+let timings = null;
+
+// 📅 التاريخ
+document.getElementById("date").innerText =
+new Date().toLocaleDateString("ar-EG",{
+weekday:"long",
+year:"numeric",
+month:"long",
+day:"numeric"
+});
+
+// ⏰ الساعة
+function updateClock(){
+let now = new Date();
+let h = String(now.getHours()).padStart(2,'0');
+let m = String(now.getMinutes()).padStart(2,'0');
+
+document.getElementById("clock").innerText =
+"⏰ الوقت الآن: " + h + ":" + m;
+}
+updateClock();
+setInterval(updateClock,1000);
+
+// تحويل وقت الصلاة إلى Date
+function toDate(time){
+let [h,m] = time.split(":").map(Number);
+let d = new Date();
+d.setHours(h,m,0,0);
+return d;
+}
+
+// جلب الموقع + المواقيت
+navigator.geolocation.getCurrentPosition(async(pos)=>{
+
+latUser = pos.coords.latitude;
+lonUser = pos.coords.longitude;
+
+document.getElementById("location").innerText =
+"📍 تم تحديد الموقع";
+
+let url = `https://api.aladhan.com/v1/timings?latitude=${latUser}&longitude=${lonUser}&method=4`;
+
+let res = await fetch(url);
+let data = await res.json();
+
+timings = data.data.timings;
+
+// عرض المواقيت
+["Fajr","Dhuhr","Asr","Maghrib","Isha","Sunrise"].forEach(id=>{
+document.getElementById(id).innerText = timings[id];
+});
+
+// تشغيل التحديث
+update();
+setInterval(update,1000);
+
+}, ()=>{
+document.getElementById("location").innerText =
+"❌ لم يتم تحديد الموقع";
+});
+
+// حساب الصلاة القادمة
+function update(){
+
+if(!timings) return;
+
+let now = new Date();
+
+let prayers = [
+["الفجر",timings.Fajr],
+["الظهر",timings.Dhuhr],
+["العصر",timings.Asr],
+["المغرب",timings.Maghrib],
+["العشاء",timings.Isha]
+];
+
+let next = null;
+
+for(let p of prayers){
+let t = toDate(p[1]);
+if(t > now){
+next = {name:p[0],time:t};
+break;
+}
+}
+
+if(!next){
+let t = toDate(timings.Fajr);
+t.setDate(t.getDate()+1);
+next = {name:"الفجر",time:t};
+}
+
+let diff = next.time - now;
+
+let h = Math.floor(diff / 3600000);
+let m = Math.floor((diff % 3600000) / 60000);
+let s = Math.floor((diff % 60000) / 1000);
+
+document.getElementById("nextPrayer").innerText =
+"متبقي على صلاة " + next.name;
+
+document.getElementById("countdown").innerText =
+`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// زر المساجد
+document.getElementById("mosqueBtn").onclick = function(){
+
+if(!latUser || !lonUser){
+alert("فعّل الموقع أولاً");
+return;
+}
+
+window.open(
+`https://www.google.com/maps/search/mosque/@${latUser},${lonUser},15z`,
+"_blank"
+);
+};
+
+// التسبيح
+let count = 0;
+
+document.getElementById("add").onclick = ()=>{
+count++;
+document.getElementById("count").innerText = count;
+};
+
+document.getElementById("reset").onclick = ()=>{
+count = 0;
+document.getElementById("count").innerText = count;
+};
+
+</script>
+
+</body>
+</html>
